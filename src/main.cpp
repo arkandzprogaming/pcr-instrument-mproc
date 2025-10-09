@@ -16,7 +16,7 @@
 #include <thread>
 
 #include "bh1750.h"
-// #include "driveled.h"
+#include "driveled.h"
 
 using std::cout;
 using std::cerr;
@@ -27,17 +27,31 @@ using std::this_thread::sleep_for;
 
 int main (int argc, char* argv[]) {
 
+	/********************** Main Setup ********************************************/
 	// -- Main variables
-	constexpr int LED_PIN = 26;	// BCM pin
+	constexpr int LED_PIN = 18;
+	int LED_CLKDIV = 640;
+	int LED_VALRANGE = 100;
 	int adapter_nr = 1;
 	int debug = 0;
+	float intensity = 1.0;
 
 	// -- Main arguments
-	if (argc == 2)	adapter_nr = atoi(argv[1]); 
-	else if (argc > 2) {
-		adapter_nr = atoi(argv[1]); 
-		debug = atoi(argv[2]);
-	} else {}
+	switch (argc) {
+
+		case 2:
+			adapter_nr = atoi(argv[1]);
+			break;
+		case 3:
+			adapter_nr = atoi(argv[1]);
+			debug = atoi(argv[2]);
+			break;
+		case 4:
+			adapter_nr = atoi(argv[1]);
+			debug = atoi(argv[2]);
+			intensity = atof(argv[3]);
+			break;
+	}
 	
 	// -- Sensor initialization
 	BH1750 lxsensor;
@@ -46,18 +60,23 @@ int main (int argc, char* argv[]) {
 		return 1;
 	}
 
-	// -- WiringPi and LED initialization
-	if (wiringPiSetupGpio() == -1)	// Using GPIO/BCM scheme
+	// -- WiringPi initialization
+	if (wiringPiSetupPinType(WPI_PIN_BCM) == -1)	// Using GPIO/BCM scheme
 	{
 		cerr << "WiringPi: " << "Failed to initialize wiringPi" << endl;
 		return 1;
 	}
-	pinMode(LED_PIN, OUTPUT);	
-	digitalWrite(LED_PIN, HIGH);
 
-	// LED driveled;
+	// -- LED and PWM initialization
+	LED led(LED_PIN, LED_CLKDIV, LED_VALRANGE);
+	led.beginLedPwm(debug);
+	/********************** Main Setup End ****************************************/
 
-	// -- Communicate via I2C
+	// -- Turn PWM LED up
+	led.excite(intensity);
+	sleep_for(milliseconds(10));	// Wait for LED to settle at steady state
+
+	// -- Communicate with sensor via I2C
 	if (!lxsensor.writeToSensor(BH1750::ONETIME_H_RES_MODE, debug)) {
 		cerr << lxsensor.bhout << "Failed to write to sensor" << endl;
 		return 1;
@@ -71,11 +90,11 @@ int main (int argc, char* argv[]) {
 	sleep_for(milliseconds(180));
 	float lux = lxsensor.readLuxFromSensor(debug);
 
-	// -- Descriptor automatically closes I2C file descriptor
+	// -- Destructor automatically closes I2C file descriptor
 	// //
 	sleep_for(milliseconds(10));
-	digitalWrite(LED_PIN, LOW);
 
+	pinMode(LED_PIN, PM_OFF);
 	return 0;
 }
 

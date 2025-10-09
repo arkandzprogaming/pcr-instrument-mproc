@@ -1,7 +1,5 @@
 *.swp
 bin/
 bin/*
-build/
-build/*
-obj/
-obj/*
+.obj/
+.obj/*

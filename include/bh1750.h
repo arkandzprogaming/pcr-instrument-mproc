@@ -43,7 +43,7 @@ class BH1750 {
 		// -- Constructor : Sets up default values
 		BH1750(uint8_t addr = 0x23) : i2c_addr(addr), i2c_fd(-1) {}
 		
-		// -- Detructor : Close I2C bus file
+		// -- Destructor : Close I2C bus file
 		~BH1750() {
 			if (i2c_fd >= 0) close(i2c_fd);
 		}

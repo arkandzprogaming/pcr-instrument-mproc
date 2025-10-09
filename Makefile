@@ -5,7 +5,7 @@ CXXFLAGS = -Wall -Wextra -std=c++17 -O2
 # Directories
 SRCDIR = src
 INCDIR = include
-OBJDIR = obj
+OBJDIR = .obj
 BINDIR = bin
 
 # Target executable name
