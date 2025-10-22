@@ -41,12 +41,10 @@ class BH1750 {
 		};
 
 		// -- Constructor : Sets up default values
-		BH1750(uint8_t addr = 0x23) : i2c_addr(addr), i2c_fd(-1) {}
+		BH1750(uint8_t addr = 0x23);
 		
 		// -- Destructor : Close I2C bus file
-		~BH1750() {
-			if (i2c_fd >= 0) close(i2c_fd);
-		}
+		~BH1750();
 
 		// -- Output specifier
 		const char* bhout = "BH1750: ";

@@ -14,6 +14,12 @@ using std::endl;
 using std::chrono::milliseconds;
 using std::this_thread::sleep_for;
 
+LED::LED(const int pin, int clkdiv, int range) 
+    : led_pin(pin)
+    , led_clockdivisor(clkdiv)
+    , led_pwmrange(range) 
+{}
+
 void LED::beginLedPwm (int debug) {
 
 	// -- led_pin, led_pwmrange, and led_clockdivisor are private members of LED

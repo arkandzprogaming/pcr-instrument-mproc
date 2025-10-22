@@ -19,7 +19,7 @@ class LED {
 
 	public:
 		// -- Constructor : Sets up default values
-		LED(const int pin = 26, int clkdiv = 32, int range = 1024) : led_pin(pin), led_clockdivisor(clkdiv), led_pwmrange(range) {}
+		LED(const int pin = 26, int clkdiv = 32, int range = 1024);
 
 		// -- Output specifier
 		const char* ledout = "LED: ";

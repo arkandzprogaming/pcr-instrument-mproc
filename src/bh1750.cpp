@@ -13,6 +13,15 @@ using std::endl;
 
 I2CDEV openiic;
 
+// -- Constructor : Sets up default values
+BH1750::BH1750(uint8_t addr) : i2c_addr(addr), i2c_fd(-1) {}
+
+// -- Destructor : Close I2C bus file
+BH1750::~BH1750() {
+    cout << bhout << "Destructor called" << endl;
+	if (i2c_fd >= 0) close(i2c_fd);
+}
+
 /**
  * Method : Initializes I2C sensor
  * @param <int> adapter I2C adapter found in /sys/class/i2c-dev/ 
@@ -86,6 +95,7 @@ float BH1750::readLuxFromSensor (int debug) {
 	if (debug) {
 		cout << bhout << "sensordata[0] = " << static_cast<int>(sensordata[0]) << endl;
 		cout << bhout << "sensordata[1] = " << static_cast<int>(sensordata[1]) << endl;
+        cout << bhout << "(Low Byte | High Byte) = " << raw << endl;
 	}
 	cout << bhout << "Light detected: " << lux << " lx" << endl;
 
