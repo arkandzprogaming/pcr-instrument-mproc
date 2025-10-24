@@ -28,7 +28,7 @@ void LED::beginLedPwm (int debug) {
 	pwmSetRange(led_pwmrange);
 	pwmSetClock(led_clockdivisor);
 
-	if (debug) cout << ledout << "led_pwmrange & led_clockdivisor: " << led_pwmrange << " " << led_clockdivisor << endl;
+	if (debug == 2) cout << ledout << "led_pwmrange & led_clockdivisor: " << led_pwmrange << " " << led_clockdivisor << endl;
 }
 
 void LED::blinkLed (int onMills, int offMills) {
@@ -42,9 +42,10 @@ void LED::blinkLed (int onMills, int offMills) {
 	sleep_for(milliseconds(offMills));
 }
 
-void LED::excite (float value) {
+void LED::excite (float value, int debug) {
 
 	pwmWrite(led_pin, static_cast<int>(value * led_pwmrange));
+    if (debug == 2) cout << ledout << "LED intensity written to: " << value << endl;
 }
 
 // BOTTOM OF FILE //

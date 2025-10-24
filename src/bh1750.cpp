@@ -54,7 +54,7 @@ bool BH1750::writeToSensor (Mode mode, int debug) {
 	int length = 1;
 
 	writer = write(fd, &modechar, length);
-	if (debug) {
+	if (debug == 1) {
 		if (writer < 0) cerr << bhout << "Failed writing through bus. Device might not be stationed here" << endl;
 		else if (writer != 1) cerr << bhout << "Short write to sensor" << endl;
 		else cout << bhout << "Instruction written successfully" << endl;
@@ -92,7 +92,7 @@ float BH1750::readLuxFromSensor (int debug) {
 	uint16_t raw = (sensordata[0] << 8) | sensordata[1];
 	float lux = raw / 1.2;
 
-	if (debug) {
+	if (debug == 1) {
 		cout << bhout << "sensordata[0] = " << static_cast<int>(sensordata[0]) << endl;
 		cout << bhout << "sensordata[1] = " << static_cast<int>(sensordata[1]) << endl;
         cout << bhout << "(Low Byte | High Byte) = " << raw << endl;

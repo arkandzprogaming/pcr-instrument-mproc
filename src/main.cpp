@@ -31,7 +31,7 @@ using std::this_thread::sleep_for;
 // ---- Global variables -------------------------------------------------------- //
 constexpr int ISR_PIN = 17;
 constexpr int LED_PIN = 18;
-static volatile bool dmfsig;
+static volatile bool isDmfSignal;
 static volatile bool breakloop;
 // ------------------------------------------------------------------------------ //
 
@@ -45,7 +45,7 @@ void my_handler(int s)
 
 static void isr (void)
 {
-    dmfsig = true;
+    isDmfSignal = true;
 }
 // ------------------------------------------------------------------------------ //
 
@@ -72,7 +72,7 @@ int main (int argc, char* argv[])
     int mode = 1;
 	float intensity = 1.0;
 
-    dmfsig = false;
+    isDmfSignal = false;
     breakloop = false;
 
 	// -- Main arguments
@@ -84,7 +84,7 @@ int main (int argc, char* argv[])
             cout << "" << endl;
             cout << "Usage: (sudo) ./integration [adapter_nr] [debug] [mode] [intensity]" << endl;
             cout << "-- adapter_nr: I2C adapter in use (dafault = 1)" << endl;
-            cout << "-- debug     : Debug level [0 | 1] (default = 0)" << endl;
+            cout << "-- debug     : Debug level [0: no debug | 1: sensor | 2: hardware | 3: main] (default = 0)" << endl;
             cout << "-- mode      : LED mode [1: static | 2: sweep | 3: pot] (default = 1)" << endl;
             cout << "-- intensity : LED intensity [0.0..1.0] (default = 1.0, illegal outside static mode)" << endl;
             cout << "" << endl;
@@ -153,14 +153,18 @@ int main (int argc, char* argv[])
 
 
 	/********************** Main Loop *********************************************/
+    int mainloop = 0;
     for (;;) 
     {
         if (breakloop) break;
         
-        if (dmfsig)
+        if (isDmfSignal)
         {
+        if (debug == 3) cout << "Main: " << mainloop++ << "-th DMF iteration" << endl;
+
 	    // -- Turn PWM LED up
-    	led.excite(intensity);
+        if (intensity > 1.0) break;
+    	led.excite(intensity, debug);
 	    sleep_for(milliseconds(10));	// Wait for LED to settle at steady state
 
         // -- Set LED intensity for next iteration
@@ -168,8 +172,7 @@ int main (int argc, char* argv[])
         {
             intensity = intensity;
         } else if (mode == 2) {
-            intensity = intensity + 0.1;
-            if (intensity > 1.0) break;
+            intensity += 0.1;
         } else {
             // intensity = analogRead(POT_PIN) / 3.3;   /* Get analog value between 0..1 */
         }
@@ -190,10 +193,10 @@ int main (int argc, char* argv[])
 	    float lux = lxsensor.readLuxFromSensor(debug);
     	sleep_for(milliseconds(10));
 
-        dmfsig = false;
+        isDmfSignal = false;
         } else {
             sleep_for(milliseconds(1000));
-            if (debug) cout << "Main: DMF rising edge not detected" << endl;
+            if (debug == 3) cout << "Main: DMF rising edge not detected" << endl;
         }
     }
 	/********************** Main Loop End *****************************************/

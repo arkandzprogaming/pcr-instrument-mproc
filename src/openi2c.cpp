@@ -31,7 +31,7 @@ int I2CDEV::openI2CDevice (int adapter, int debug) {
 	if (file < 0) {
 		cerr << i2cout << "I2C bus " << filename << " does not exist. Try look into /sys/class/i2c-dev/" << endl;
 	} else {
-			if (debug) cout << i2cout << "I2C bus successfully opened on /dev/i2c-" << std::dec << adapter << endl;
+			if (debug == 2) cout << i2cout << "I2C bus successfully opened on /dev/i2c-" << std::dec << adapter << endl;
 	}
 
 	return file;
@@ -50,7 +50,7 @@ bool I2CDEV::makeConnection (int fd, uint8_t addr, int debug) {
 	if (done < 0) {
 		cerr << i2cout << "Failed to assume bus connection with device 0x" << std::hex << addr << endl;
 	} else {
-		if (debug) cout << i2cout << "Bus connection is made" << endl;
+		if (debug == 2) cout << i2cout << "Bus connection is made" << endl;
 	}
 
 	return (done >= 0) ? true : false;

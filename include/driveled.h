@@ -29,7 +29,7 @@ class LED {
 		// -- Method : Blinks LED for onMills of uptime and offMills of downtime
 		void blinkLed(int onMills = 1500, int offMills = 5000);
 		// -- Method : Writes PWM signal to LED; excites PCR sample
-		void excite(float value);
+		void excite(float value, int debug);
 
 };
 
